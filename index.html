@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>편지가 도착했어요 💌</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffe0ec 0%, #ffc2d4 40%, #ffb3c6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nanum Myeongjo', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 떠다니는 하트 배경 */
+    .hearts-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .heart-float {
+      position: absolute;
+      animation: floatUp linear infinite;
+      opacity: 0.4;
+      font-size: 1.5rem;
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg); opacity: 0.4; }
+      100% { transform: translateY(-10vh) rotate(20deg); opacity: 0; }
+    }
+
+    /* 카드 */
+    .card {
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      padding: 60px 50px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(255, 105, 135, 0.3), 0 0 0 2px rgba(255, 150, 180, 0.3);
+      max-width: 420px;
+      width: 90%;
+      animation: cardIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes cardIn {
+      from { transform: scale(0.5) translateY(40px); opacity: 0; }
+      to   { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .envelope-icon {
+      font-size: 5rem;
+      animation: wobble 2s ease-in-out infinite;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-5deg) scale(1); }
+      50%       { transform: rotate(5deg) scale(1.1); }
+    }
+
+    .title {
+      font-size: 1.8rem;
+      color: #d63384;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #e07aaa;
+      margin-bottom: 40px;
+      line-height: 1.7;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      min-height: 60px;
+    }
+
+    .btn {
+      padding: 14px 36px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-family: 'Nanum Myeongjo', serif;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      font-weight: 700;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff6b9d, #ff4d7d);
+      color: white;
+      box-shadow: 0 6px 20px rgba(255, 77, 125, 0.4);
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.08) translateY(-2px);
+      box-shadow: 0 10px 28px rgba(255, 77, 125, 0.5);
+    }
+
+    .btn-no {
+      background: white;
+      color: #ff6b9d;
+      border: 2px solid #ffb3c6;
+      box-shadow: 0 4px 14px rgba(255, 150, 180, 0.2);
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .btn-no:hover {
+      transform: scale(1.05);
+    }
+
+    /* 아니오 펑! 애니메이션 */
+    @keyframes popBurst {
+      0%   { transform: scale(1); opacity: 1; }
+      30%  { transform: scale(1.4); opacity: 0.8; }
+      60%  { transform: scale(0.6) rotate(15deg); opacity: 0.4; }
+      100% { transform: scale(0) rotate(30deg); opacity: 0; }
+    }
+
+    .btn-no.popping {
+      animation: popBurst 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+
+    /* 파티클 */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.2rem;
+      z-index: 999;
+      animation: particleFly 0.7s ease-out forwards;
+    }
+
+    @keyframes particleFly {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+    }
+
+    /* 메시지 */
+    .message {
+      display: none;
+      animation: messageIn 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .message.show { display: block; }
+
+    @keyframes messageIn {
+      from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .message-text {
+      font-family: 'Nanum Pen Script', cursive;
+      font-size: 2.8rem;
+      color: #d63384;
+      line-height: 1.5;
+      text-shadow: 2px 2px 8px rgba(214, 51, 132, 0.2);
+    }
+
+    .message-sub {
+      font-size: 1rem;
+      color: #e07aaa;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .hearts-burst {
+      font-size: 2rem;
+      letter-spacing: 8px;
+      margin-top: 16px;
+      animation: heartsBeat 1s ease-in-out infinite;
+    }
+
+    @keyframes nagIn {
+      from { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    @keyframes heartsBeat {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 떠다니는 하트 배경 -->
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="card">
+    <!-- 초기 화면 -->
+    <div id="question">
+      <span class="envelope-icon">💌</span>
+      <div class="title">편지가 도착했어요</div>
+      <div class="subtitle">소중한 편지가 기다리고 있어요.<br>내용을 확인하겠습니까? 🌸</div>
+      <div class="buttons">
+        <button class="btn btn-yes" onclick="openLetter()">예 💕</button>
+        <button class="btn btn-no" id="btnNo" onclick="popNo(this)">아니오</button>
+      </div>
+    </div>
+
+    <!-- 편지 내용 -->
+    <div class="message" id="message">
+      <span class="envelope-icon">💖</span>
+      <div class="message-text">보고싶다!!</div>
+      <div class="message-sub">— 유빈이가 —</div>
+      <div class="hearts-burst">💗 💓 💗</div>
+    </div>
+  </div>
+
+  <script>
+    // 배경 하트 생성
+    const emojis = ['💕', '💗', '💓', '🌸', '💖', '🩷', '✨'];
+    const bg = document.getElementById('heartsBg');
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart-float';
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.animationDuration = (6 + Math.random() * 8) + 's';
+      h.style.animationDelay = (Math.random() * 8) + 's';
+      h.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+      bg.appendChild(h);
+    }
+
+    // 아니오 버튼 펑!
+    function popNo(btn) {
+      // 파티클 생성
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const particles = ['💥', '✨', '💔', '🌸', '💨'];
+      for (let i = 0; i < 8; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = particles[Math.floor(Math.random() * particles.length)];
+        p.style.left = cx + 'px';
+        p.style.top = cy + 'px';
+        const angle = (i / 8) * 360;
+        const dist = 60 + Math.random() * 60;
+        const rad = angle * Math.PI / 180;
+        p.style.setProperty('--dx', Math.cos(rad) * dist + 'px');
+        p.style.setProperty('--dy', Math.sin(rad) * dist + 'px');
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 800);
+      }
+
+      // 버튼 펑 애니메이션
+      btn.classList.add('popping');
+      setTimeout(() => {
+        btn.remove();
+        showNagMessage();
+      }, 450);
+    }
+
+    function showNagMessage() {
+      const nag = document.createElement('div');
+      nag.id = 'nagMsg';
+      nag.textContent = '왜 아니오 눌러? ㅡㅡ';
+      nag.style.cssText = `
+        margin-top: 16px;
+        color: #d63384;
+        font-size: 1.1rem;
+        font-weight: 700;
+        animation: nagIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      `;
+      document.querySelector('.buttons').after(nag);
+    }
+
+    // 예 클릭
+    function openLetter() {
+      document.getElementById('question').style.display = 'none';
+      const msg = document.getElementById('message');
+      msg.classList.add('show');
+
+      // 하트 폭죽
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const p = document.createElement('span');
+          p.className = 'particle';
+          p.textContent = ['💖', '💗', '💓', '🌸', '✨'][Math.floor(Math.random() * 5)];
+          p.style.left = (20 + Math.random() * 60) + 'vw';
+          p.style.top = (30 + Math.random() * 40) + 'vh';
+          p.style.fontSize = (1.5 + Math.random()) + 'rem';
+          p.style.setProperty('--dx', (Math.random() - 0.5) * 150 + 'px');
+          p.style.setProperty('--dy', -(50 + Math.random() * 100) + 'px');
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 800);
+        }, i * 60);
+      }
+    }
+  </script>
+</body>
+</html>
